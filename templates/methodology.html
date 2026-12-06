@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Methodology — AGR-01 Smart Farming Analytics{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">Topic ID: AGR-01 • Smart Agriculture</span>
+  <h1 class="h3 fw-bold mb-1">Research Methodology &amp; System Architecture</h1>
+  <p class="text-muted mb-0">
+    Sensor-Based Smart Farming Analytics for Evapotranspiration (ET&#8320;) and Crop Water-Balance Context
+  </p>
+</div>
+
+<div class="row g-4">
+  <!-- 1. Dataset Provenance & Unique Filter -->
+  <div class="col-lg-6">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">1. Dataset Provenance, Variables &amp; Unique Filter</div>
+      <div class="card-body small">
+        <p>
+          <strong>Source &amp; License:</strong> Open-access agrometeorological / smart-farming weather telemetry CSV stored locally at <code>data/raw_agro_weather.csv</code> and cleaned to <code>data/cleaned_agr01.csv</code>.
+        </p>
+        <p>
+          <strong>Measured &amp; Analytical Variables:</strong>
+        </p>
+        <ul class="mb-3">
+          <li><code>date</code>: Observation date (<code>YYYY-MM-DD</code>)</li>
+          <li><code>station_id</code>: Agricultural weather station / sensor identifier</li>
+          <li><code>et0_mm</code>: Reference evapotranspiration (<code>mm/day</code>)</li>
+          <li><code>solar_rad_mj</code>: Daily solar radiation (<code>MJ/m&sup2;/day</code>)</li>
+          <li><code>rel_humidity_pct</code>: Relative humidity (<code>%</code>)</li>
+          <li><code>temp_max_c</code> &amp; <code>temp_min_c</code>: Air temperatures (<code>&deg;C</code>) and <code>wind_speed_ms</code> (<code>m/s</code>)</li>
+        </ul>
+        <p class="mb-0">
+          <strong>Unique Subset &amp; Comparison Groups:</strong> Filtered to <code>station_id == 'AGRI_STATION_04'</code> across <code>2022-01-01</code> to <code>2024-12-31</code>, with comparison groups defined as <strong>Dry Season (Nov–Apr)</strong> vs. <strong>Wet Season (May–Oct)</strong>. Crop yield prediction is framed as a water-balance / microclimatic context rather than a claim of direct yield causation.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 8-Stage Pipeline & Equations -->
+  <div class="col-lg-6">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">2. Processing Stages &amp; Statistical Conventions</div>
+      <div class="card-body small">
+        <p class="fw-semibold mb-1">Eight-Stage Pipeline (<code>analysis/pipeline.py</code> &amp; <code>analysis/visualizer.py</code>):</p>
+        <ol class="mb-3">
+          <li><strong>Load:</strong> Read CSV and verify required columns.</li>
+          <li><strong>Standardize:</strong> Parse dates, coerce numeric fields, record conversion failures, and assign seasonal labels.</li>
+          <li><strong>Filter:</strong> Apply unique station and date-range filter.</li>
+          <li><strong>Clean:</strong> Drop duplicates on <code>(date, station_id)</code>, remove missing or physically invalid rows (<code>ET&#8320; &lt; 0</code>, <code>RH &notin; [0, 100]</code>, <code>solar_rad &lt; 0</code>), and flag <code>1.5 &times; IQR</code> outliers while retaining them as valid extreme observations.</li>
+          <li><strong>Analyze:</strong> Compute count, mean, median, sample standard deviation and variance (<code>ddof=1</code>), IQR, adjusted Fisher-Pearson skewness (<code>G&#8321;</code>), Pearson <code>r</code>, and seasonal group metrics using NumPy.</li>
+          <li><strong>Visualize:</strong> Generate 3 static PNG plots and 2 playable HTML animations from the cleaned subset.</li>
+          <li><strong>Present:</strong> Render protected views and serve outputs via authenticated Flask routes.</li>
+          <li><strong>Export:</strong> Save cleaned CSV, JSON summary/audit tables, static images, and animation files under <code>outputs/</code>.</li>
+        </ol>
+        <p class="mb-0">
+          <strong>Units Note:</strong> Sample standard deviation and IQR share the variable's unit (e.g., <code>mm/day</code>), while sample variance uses squared units (e.g., <code>(mm/day)&sup2;</code>).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Application Architecture & Limitations -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">3. Flask Continuation, IEEE Paper Alignment &amp; Limitations</div>
+      <div class="card-body small">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <p class="fw-semibold mb-1">Flask &amp; Activity 10 Architecture</p>
+            <p class="mb-0">
+              Extends the Laboratory Activity 10 Flask application using <code>Flask-Login</code>, <code>Flask-WTF</code> with CSRF protection, <code>Flask-SQLAlchemy</code> with SQLite (<code>User</code> model with hashed passwords), animated authentication templates (<code>login.html</code>, <code>register.html</code>, <code>logout.html</code>), and <code>@login_required</code> access control on dashboard, dataset, methodology, and output-serving routes.
+            </p>
+          </div>
+          <div class="col-md-6">
+            <p class="fw-semibold mb-1">Limitations &amp; IEEE Paper Alignment</p>
+            <p class="mb-0">
+              All statistics, figures, and animations in this dashboard correspond to the same filtered subset and definitions reported in the companion 6–10-page IEEE paper. Results reflect a single station and multi-year window; statistical association and seasonal shifts do not establish direct causation or unvalidated crop-yield forecasts.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}AGR-01 Research Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">Topic ID: AGR-01 • Smart Agriculture</span>
+    <h1 class="h3 fw-bold mb-1">Evapotranspiration (ET&#8320;) &amp; Microclimate Dashboard</h1>
+    <p class="text-muted mb-0">
+      Sensor-Based Smart Farming Analytics for Crop Water-Balance &amp; Yield-Context Assessment
+    </p>
+  </div>
+
+  <form method="POST" action="{{ url_for('dashboard') }}" class="m-0">
+    {{ form.hidden_tag() }}
+    {{ form.submit(class="btn btn-success fw-semibold shadow-sm") }}
+  </form>
+</div>
+
+{% if stats and audit %}
+  <!-- Dataset & Filter Context Banner -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <div class="small text-muted">Approved Subset &amp; Filter</div>
+          <div class="fw-semibold">{{ audit.station_id }} ({{ audit.date_range }})</div>
+          <div class="small text-muted">Final Clean Rows: <strong>{{ audit.final_clean_rows }}</strong> observations</div>
+        </div>
+        <div class="col-md-4">
+          <div class="small text-muted">Cleaning &amp; Outlier Summary</div>
+          <div class="small">
+            Duplicates removed: <strong>{{ audit.duplicates_removed }}</strong> •
+            Invalid/missing dropped: <strong>{{ audit.missing_or_physical_invalid_removed }}</strong>
+          </div>
+          <div class="small">
+            1.5&times;IQR ET&#8320; outliers flagged: <strong>{{ audit.et0_outliers_flagged }}</strong>
+            (Bounds: {{ audit.et0_iqr_bounds[0] }} to {{ audit.et0_iqr_bounds[1] }} mm/day)
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="small text-muted">Calculation Convention</div>
+          <div class="small">{{ stats.convention }}</div>
+          <div class="small text-muted">Units: ET&#8320; in mm/day; variance in (mm/day)&sup2;; std dev in mm/day.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Statistical Cards -->
+  <div class="row g-3 mb-4">
+    {% set et = stats.overall.et0_mm %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">ET&#8320; Mean &amp; Median</div>
+          <div class="fs-4 fw-bold text-success">{{ et.mean }} <span class="fs-6 fw-normal">mm/day</span></div>
+          <div class="small text-muted">Median: <strong>{{ et.median }} mm/day</strong> (n = {{ et.count }})</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">ET&#8320; Spread (s, s&sup2;, IQR)</div>
+          <div class="fs-4 fw-bold">{{ et.std_dev }} <span class="fs-6 fw-normal">mm/day</span></div>
+          <div class="small text-muted">Var: <strong>{{ et.variance }}</strong> (mm/day)&sup2; • IQR: <strong>{{ et.iqr }}</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Sample Skewness (G&#8321;)</div>
+          <div class="fs-4 fw-bold">{{ et.skewness }}</div>
+          <div class="small text-muted">Range: {{ et.min }} to {{ et.max }} mm/day</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Solar Radiation Correlation</div>
+          <div class="fs-4 fw-bold text-warning">r = {{ stats.correlations.et0_vs_solar_rad }}</div>
+          <div class="small text-muted">vs. RH: <strong>r = {{ stats.correlations.et0_vs_rel_humidity }}</strong> • vs. Tmax: <strong>r = {{ stats.correlations.et0_vs_temp_max }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Descriptive & Seasonal Group Comparison Tables -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Overall Numerical Variables (Sample ddof=1)</div>
+        <div class="card-body table-responsive">
+          <table class="table table-sm table-striped align-middle mb-2">
+            <thead>
+              <tr>
+                <th>Variable (Unit)</th>
+                <th>n</th>
+                <th>Mean</th>
+                <th>Median</th>
+                <th>Std Dev</th>
+                <th>Variance</th>
+                <th>IQR</th>
+                <th>Skew</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set var_labels = {
+                'et0_mm': 'ET&#8320; (mm/day)',
+                'solar_rad_mj': 'Solar Rad (MJ/m&sup2;/d)',
+                'rel_humidity_pct': 'Rel. Humidity (%)',
+                'temp_max_c': 'Max Temp (&deg;C)'
+              } %}
+              {% for key, m in stats.overall.items() %}
+              <tr>
+                <td class="fw-medium">{{ var_labels.get(key, key) | safe }}</td>
+                <td>{{ m.count }}</td>
+                <td>{{ m.mean }}</td>
+                <td>{{ m.median }}</td>
+                <td>{{ m.std_dev }}</td>
+                <td>{{ m.variance }}</td>
+                <td>{{ m.iqr }}</td>
+                <td>{{ m.skewness }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="small text-muted mb-0">
+            <strong>Engineering Finding:</strong> Higher solar irradiance and lower relative humidity drive elevated atmospheric evaporative demand, which informs crop irrigation scheduling without implying direct yield causation.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Comparison Groups: Dry Season vs. Wet Season (ET&#8320;)</div>
+        <div class="card-body table-responsive">
+          <table class="table table-sm table-bordered align-middle mb-2">
+            <thead class="table-light">
+              <tr>
+                <th>Group</th>
+                <th>n</th>
+                <th>Mean (mm/d)</th>
+                <th>Median (mm/d)</th>
+                <th>Std Dev</th>
+                <th>Variance</th>
+                <th>IQR</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for grp_name, g in stats.group_comparison.items() %}
+              <tr>
+                <td class="fw-semibold">{{ grp_name }}</td>
+                <td>{{ g.count }}</td>
+                <td>{{ g.mean }}</td>
+                <td>{{ g.median }}</td>
+                <td>{{ g.std_dev }}</td>
+                <td>{{ g.variance }}</td>
+                <td>{{ g.iqr }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="small text-muted mb-0">
+            <strong>Engineering Finding:</strong> Comparing Dry (Nov–Apr) and Wet (May–Oct) seasons highlights shifts in baseline water demand and daily volatility across the agricultural calendar.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three Static Graphs -->
+  <h2 class="h5 fw-bold mb-3">Static Research Visualizations</h2>
+  <div class="row g-4 mb-5">
+    <div class="col-lg-4">
+      <div class="card h-100 border-0 shadow-sm">
+        <img src="{{ url_for('serve_protected_output', subdir='static', filename='fig1_et0_dist.png') }}"
+             alt="Daily ET0 Distribution Histogram" class="card-img-top">
+        <div class="card-body">
+          <h3 class="h6 fw-semibold">1. Daily ET&#8320; Distribution</h3>
+          <p class="small text-muted mb-0">
+            Shows overall distribution of daily ET&#8320; (mm/day), mean vs. median symmetry, and extreme high-demand days.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card h-100 border-0 shadow-sm">
+        <img src="{{ url_for('serve_protected_output', subdir='static', filename='fig2_seasonal_box.png') }}"
+             alt="Seasonal Comparison Boxplot of ET0" class="card-img-top">
+        <div class="card-body">
+          <h3 class="h6 fw-semibold">2. Seasonal ET&#8320; Boxplot</h3>
+          <p class="small text-muted mb-0">
+            Compares median ET&#8320;, interquartile spread, and flagged outliers between Dry and Wet seasons.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card h-100 border-0 shadow-sm">
+        <img src="{{ url_for('serve_protected_output', subdir='static', filename='fig3_rad_scatter.png') }}"
+             alt="Solar Radiation vs ET0 Scatter Plot" class="card-img-top">
+        <div class="card-body">
+          <h3 class="h6 fw-semibold">3. Solar Radiation vs. ET&#8320;</h3>
+          <p class="small text-muted mb-0">
+            Illustrates linear association (Pearson r) between daily solar radiation (MJ/m&sup2;/day) and ET&#8320; by season.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two Playable Data Animations -->
+  <h2 class="h5 fw-bold mb-3">Playable Data Animations (Use Play / Pause Controls)</h2>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Animation 1: Monthly ET&#8320; Progression (Frame = Year-Month)</div>
+        <div class="card-body p-2">
+          <iframe src="{{ url_for('serve_protected_output', subdir='animations', filename='anim1_et0_timeline.html') }}"
+                  title="Monthly ET0 Progression Animation"
+                  class="w-100 border-0 rounded"
+                  style="height: 430px;"></iframe>
+          <p class="small text-muted mt-2 mb-1 px-2">
+            <strong>Frame Variable:</strong> Year-Month (<code>YYYY-MM</code>) across days 1–31 with fixed ET&#8320; scale (mm/day) and Play/Pause controls.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Animation 2: Calendar-Month Humidity vs. ET&#8320; Shift (Frame = Month 1–12)</div>
+        <div class="card-body p-2">
+          <iframe src="{{ url_for('serve_protected_output', subdir='animations', filename='anim2_monthly_regime.html') }}"
+                  title="Monthly Humidity vs ET0 Regime Animation"
+                  class="w-100 border-0 rounded"
+                  style="height: 430px;"></iframe>
+          <p class="small text-muted mt-2 mb-1 px-2">
+            <strong>Frame Variable:</strong> Calendar month (Jan–Dec) showing how relative humidity (%) and ET&#8320; (mm/day) shift across seasons with Play/Pause controls.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-info shadow-sm">
+    No pipeline results found yet. Click <strong>Run / Refresh AGR-01 Analysis</strong> above once <code>data/raw_agro_weather.csv</code> is in place.
+  </div>
+{% endif %}
+{% endblock %}

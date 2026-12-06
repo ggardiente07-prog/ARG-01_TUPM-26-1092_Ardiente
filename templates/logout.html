@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Signed Out — AGR-01 Smart Farming Analytics{% endblock %}
+{% block body_class %}agro-auth-bg{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4">
+  <div class="col-md-7 col-lg-5">
+    <div class="card auth-card-animated border-0 bg-white text-center">
+      <div class="card-body p-4 p-md-5">
+        <span class="solar-badge-pulse fs-1 d-inline-block mb-3" aria-hidden="true">&#127811;</span>
+        <span class="badge bg-success-subtle text-success border border-success-subtle d-block mx-auto mb-2" style="width: fit-content;">
+          Topic ID: AGR-01 • Smart Agriculture
+        </span>
+        <h1 class="h4 fw-bold text-success mb-2">Session Ended Safely</h1>
+        <p class="text-muted small mb-4">
+          You have been signed out of the AGR-01 evapotranspiration analytics session. Protected dashboard routes and research outputs now require authentication again.
+        </p>
+
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('login') }}" class="btn btn-success btn-lg fw-semibold shadow-sm">
+            Sign In Again
+          </a>
+          <a href="{{ url_for('index') }}" class="btn btn-outline-success btn-sm">
+            Return to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

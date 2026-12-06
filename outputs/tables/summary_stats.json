@@ -1,0 +1,78 @@
+{
+  "convention": "Sample variance and standard deviation (NumPy ddof=1); Adjusted Fisher-Pearson skewness.",
+  "overall": {
+    "et0_mm": {
+      "count": 1096,
+      "mean": 1.91,
+      "median": 1.91,
+      "std_dev": 0.661,
+      "variance": 0.436,
+      "iqr": 0.96,
+      "min": 0.8,
+      "max": 4.07,
+      "skewness": 0.196
+    },
+    "solar_rad_mj": {
+      "count": 1096,
+      "mean": 17.398,
+      "median": 17.38,
+      "std_dev": 4.562,
+      "variance": 20.808,
+      "iqr": 7.037,
+      "min": 4.28,
+      "max": 28.44,
+      "skewness": 0.006
+    },
+    "rel_humidity_pct": {
+      "count": 1096,
+      "mean": 72.539,
+      "median": 72.2,
+      "std_dev": 10.342,
+      "variance": 106.965,
+      "iqr": 16.825,
+      "min": 45.0,
+      "max": 96.7,
+      "skewness": -0.069
+    },
+    "temp_max_c": {
+      "count": 1096,
+      "mean": 31.615,
+      "median": 31.6,
+      "std_dev": 2.073,
+      "variance": 4.299,
+      "iqr": 2.8,
+      "min": 25.1,
+      "max": 37.4,
+      "skewness": -0.042
+    }
+  },
+  "correlations": {
+    "et0_vs_solar_rad": 0.816,
+    "et0_vs_rel_humidity": -0.158,
+    "et0_vs_temp_max": 0.554
+  },
+  "group_comparison": {
+    "Dry Season (Nov-Apr)": {
+      "count": 544,
+      "mean": 2.017,
+      "median": 2.01,
+      "std_dev": 0.673,
+      "variance": 0.453,
+      "iqr": 1.012,
+      "min": 0.8,
+      "max": 4.07,
+      "skewness": 0.127
+    },
+    "Wet Season (May-Oct)": {
+      "count": 552,
+      "mean": 1.805,
+      "median": 1.8,
+      "std_dev": 0.631,
+      "variance": 0.399,
+      "iqr": 0.92,
+      "min": 0.8,
+      "max": 3.61,
+      "skewness": 0.227
+    }
+  }
+}

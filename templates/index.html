@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Home — {{ topic_id }} Smart Farming Analytics{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-white border-0 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">
+        Topic ID: {{ topic_id }} • Pillar 2: Smart Agriculture (Evapotranspiration Rates)
+      </span>
+      <h1 class="display-6 fw-bold text-success mb-2">
+        Sensor-Based Smart Farming Analytics for Evapotranspiration (ET&#8320;) and Crop Water-Balance Context
+      </h1>
+      <p class="lead text-muted fs-6 mb-3">
+        A modular Flask and NumPy web application that ingests, filters, cleans, analyzes, and visualizes agrometeorological telemetry to support water-use assessment and smart-farming yield-context research.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-success fw-semibold shadow-sm">
+            Open Research Dashboard
+          </a>
+          <a href="{{ url_for('dataset_view') }}" class="btn btn-outline-success fw-semibold">
+            Explore Cleaned Dataset
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-success fw-semibold shadow-sm">
+            Sign In to Dashboard
+          </a>
+          <a href="{{ url_for('register') }}" class="btn btn-outline-success fw-semibold">
+            Create Researcher Account
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="p-3 rounded-3 bg-light border">
+        <div class="small fw-semibold text-success mb-2">Project Scope Summary</div>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li class="mb-1"><strong>Topic ID:</strong> {{ topic_id }} (Evapotranspiration Rates)</li>
+          <li class="mb-1"><strong>Focus:</strong> ET&#8320; (mm/day), solar radiation, humidity &amp; seasonal comparison</li>
+          <li class="mb-1"><strong>Yield Context:</strong> Water-balance &amp; microclimate indicators without unvalidated causation</li>
+          <li class="mb-0"><strong>Outputs:</strong> 3 static graphs, 2 playable animations &amp; summary tables</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 fw-bold text-success">Engineering Problem</h2>
+        <p class="small text-muted mb-0">
+          Raw agrometeorological and sensor logs often contain missing values, duplicates, unit inconsistencies, and seasonal shifts. Automated pipelines are needed to quantify reference evapotranspiration (ET&#8320;) consistently before interpreting crop water demand or yield potential.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 fw-bold text-success">Application Purpose</h2>
+        <p class="small text-muted mb-0">
+          Extends the Laboratory Activity 10 Flask foundation with persistent user accounts, animated authentication views, and a protected dashboard where researchers can trigger the analysis pipeline and inspect statistics and visualizations.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 fw-bold text-success">Evidence &amp; Limitations</h2>
+        <p class="small text-muted mb-0">
+          All reported metrics, outlier flags, and charts reflect the approved filtered subset and sample conventions (<code>ddof=1</code>). Observed correlations and seasonal differences inform irrigation context and do not establish direct yield causation.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

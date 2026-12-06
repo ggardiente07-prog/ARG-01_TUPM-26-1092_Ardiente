@@ -1,0 +1,41 @@
+:root {
+  --agro-primary: #1b5e20;
+  --agro-accent: #43a047;
+  --agro-solar: #f57c00;
+  --agro-bg: #f1f8e9;
+}
+
+body.agro-auth-bg {
+  background: linear-gradient(-45deg, #e8f5e9, #c8e6c9, #fff3e0, #e0f2f1);
+  background-size: 400% 400%;
+  animation: canopyGradient 14s ease infinite;
+  min-height: 100vh;
+}
+
+@keyframes canopyGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.auth-card-animated {
+  animation: sproutRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border-top: 5px solid var(--agro-primary);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(27, 94, 32, 0.14);
+}
+
+@keyframes sproutRise {
+  0% { opacity: 0; transform: translateY(28px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.solar-badge-pulse {
+  display: inline-block;
+  animation: solarPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes solarPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 124, 0, 0)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(245, 124, 0, 0.55)); }
+}

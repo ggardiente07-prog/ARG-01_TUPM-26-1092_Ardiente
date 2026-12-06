@@ -1,0 +1,23 @@
+{
+  "initial_rows": 2195,
+  "invalid_date_rows": 0,
+  "numeric_coercion_nans": {
+    "et0_mm": 0,
+    "temp_max_c": 0,
+    "rel_humidity_pct": 0,
+    "solar_rad_mj": 0,
+    "wind_speed_ms": 0
+  },
+  "station_id": "AGRI_STATION_04",
+  "date_range": "2022-01-01 to 2024-12-31",
+  "rows_after_filter": 1099,
+  "duplicates_removed": 3,
+  "missing_or_physical_invalid_removed": 0,
+  "final_clean_rows": 1096,
+  "et0_iqr_bounds": [
+    -0.03,
+    3.81
+  ],
+  "et0_outliers_flagged": 1,
+  "outlier_policy": "Flagged via 1.5*IQR and retained as genuine meteorological extremes."
+}

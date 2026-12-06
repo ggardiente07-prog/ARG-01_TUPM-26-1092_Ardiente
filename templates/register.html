@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — AGR-01 Smart Farming Analytics{% endblock %}
+{% block body_class %}agro-auth-bg{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-3">
+  <div class="col-md-7 col-lg-5">
+    <div class="card auth-card-animated border-0 bg-white">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="solar-badge-pulse fs-2 d-inline-block mb-2" aria-hidden="true">&#127793;</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle d-block mx-auto mb-2" style="width: fit-content;">
+            Topic ID: AGR-01 • Smart Agriculture
+          </span>
+          <h1 class="h4 fw-bold text-success mb-1">Create Researcher Account</h1>
+          <p class="text-muted small mb-0">
+            Register to access the protected AGR-01 evapotranspiration dashboard, dataset filter, and visualizations.
+          </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.email.label(class="form-label fw-semibold") }}
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="researcher@example.com") }}
+            {% for err in form.email.errors %}
+              <div class="invalid-feedback">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.password.label(class="form-label fw-semibold") }}
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="At least 8 characters") }}
+            {% for err in form.password.errors %}
+              <div class="invalid-feedback">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-4">
+            {{ form.confirm_password.label(class="form-label fw-semibold") }}
+            {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Re-enter your password") }}
+            {% for err in form.confirm_password.errors %}
+              <div class="invalid-feedback">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="d-grid">
+            {{ form.submit(class="btn btn-success btn-lg fw-semibold shadow-sm") }}
+          </div>
+        </form>
+
+        <hr class="my-4">
+        <p class="text-center text-muted small mb-0">
+          Already have an account?
+          <a href="{{ url_for('login') }}" class="fw-semibold text-success text-decoration-none">Sign In</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+Place register.html inside your templates/ folder (
